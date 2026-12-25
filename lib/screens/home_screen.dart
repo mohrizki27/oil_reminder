@@ -1,0 +1,154 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+
+import '../models/jadwal.dart';
+import '../models/kendaraan.dart';
+import '../providers/kendaraan_provider.dart';
+import '../services/database_service.dart';
+import 'kendaraan_form_screen.dart';
+import 'servis_form_screen.dart';
+
+final _format = DateFormat('d MMM yyyy', 'id_ID');
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.watch<KendaraanProvider>();
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Pengingat Ganti Oli')),
+      body: p.memuat
+          ? const Center(child: CircularProgressIndicator())
+          : p.daftar.isEmpty
+              ? const Center(child: Text('Belum ada kendaraan.'))
+              : ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
+                  itemCount: p.daftar.length,
+                  itemBuilder: (_, i) => _Kartu(p.daftar[i]),
+                ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const KendaraanFormScreen()),
+        ),
+        icon: const Icon(Icons.add),
+        label: const Text('Kendaraan'),
+      ),
+    );
+  }
+}
+
+class _Kartu extends StatelessWidget {
+  const _Kartu(this.j);
+  final Jadwal j;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = j.kendaraan;
+    final sisa = j.sisaHari;
+    final warna = sisa <= 0
+        ? Colors.red
+        : sisa <= 7
+            ? Colors.orange
+            : Colors.green;
+    final status = sisa < 0
+        ? 'Terlambat ${-sisa} hari'
+        : sisa == 0
+            ? 'Ganti oli hari ini'
+            : '$sisa hari lagi';
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Column(
+          children: [
+            ListTile(
+              leading: Icon(
+                k.jenis == JenisKendaraan.motor
+                    ? Icons.two_wheeler
+                    : Icons.directions_car,
+                color: warna,
+                size: 36,
+              ),
+              title: Text('${k.nama} (${k.plat})'),
+              subtitle: Text(
+                '$status · ${_format.format(j.jatuhTempo)}\n'
+                'Perkiraan sisa jarak: ${j.sisaKm} km',
+              ),
+              isThreeLine: true,
+              trailing: PopupMenuButton<String>(
+                onSelected: (aksi) => _aksi(context, aksi),
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 'riwayat', child: Text('Riwayat')),
+                  PopupMenuItem(value: 'ubah', child: Text('Ubah')),
+                  PopupMenuItem(value: 'hapus', child: Text('Hapus')),
+                ],
+              ),
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.tonal(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => ServisFormScreen(j)),
+                ),
+                child: const Text('Sudah ganti oli'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _aksi(BuildContext context, String aksi) async {
+    final k = j.kendaraan;
+    if (aksi == 'ubah') {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => KendaraanFormScreen(awal: k)),
+      );
+    } else if (aksi == 'hapus') {
+      final p = context.read<KendaraanProvider>();
+      final ya = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text('Hapus ${k.nama}?'),
+          content: const Text('Riwayat servisnya ikut terhapus.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: const Text('Batal'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: const Text('Hapus'),
+            ),
+          ],
+        ),
+      );
+      if (ya == true) await p.hapus(k.id!);
+    } else {
+      final riwayat = await DatabaseService.instance.riwayat(k.id!);
+      if (!context.mounted) return;
+      await showModalBottomSheet<void>(
+        context: context,
+        builder: (_) => ListView(
+          children: [
+            for (final s in riwayat)
+              ListTile(
+                title: Text('${_format.format(s.tanggal)} · ${s.km} km'),
+                subtitle: Text(
+                  '${s.oli.isEmpty ? "Oli tidak dicatat" : s.oli}'
+                  ' · Rp${s.biaya}',
+                ),
+              ),
+          ],
+        ),
+      );
+    }
+  }
+}
