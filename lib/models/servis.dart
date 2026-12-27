@@ -3,7 +3,6 @@ class Servis {
   final int kendaraanId;
   final DateTime tanggal;
   final int km;
-  final String oli;
   final int biaya;
 
   const Servis({
@@ -11,7 +10,6 @@ class Servis {
     required this.kendaraanId,
     required this.tanggal,
     required this.km,
-    this.oli = '',
     this.biaya = 0,
   });
 
@@ -20,7 +18,6 @@ class Servis {
         'kendaraan_id': kendaraanId,
         'tanggal': tanggal.toIso8601String(),
         'km': km,
-        'oli': oli,
         'biaya': biaya,
       };
 
@@ -29,7 +26,6 @@ class Servis {
         kendaraanId: m['kendaraan_id'] as int,
         tanggal: DateTime.parse(m['tanggal'] as String),
         km: m['km'] as int,
-        oli: m['oli'] as String,
         biaya: m['biaya'] as int,
       );
 }

@@ -34,6 +34,12 @@ class KendaraanProvider extends ChangeNotifier {
     await muat();
   }
 
+  Future<void> updateOdometer(int kendaraanId, int odometerBaru) async {
+    await _db.updateOdometer(kendaraanId, odometerBaru);
+
+    await muat();
+  }
+
   Future<void> gantiOli(Servis s) async {
     await _db.tambahServis(s);
     await muat();

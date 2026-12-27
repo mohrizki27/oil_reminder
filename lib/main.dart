@@ -42,7 +42,7 @@ class _OilReminderAppState extends State<OilReminderApp> {
     return MaterialApp(
       title: 'Pengingat Ganti Oli',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorSchemeSeed: Colors.indigo),
+      theme: ThemeData(colorSchemeSeed: Colors.green),
       home: const HomeScreen(),
     );
   }

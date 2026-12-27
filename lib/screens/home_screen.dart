@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -8,6 +8,7 @@ import '../providers/kendaraan_provider.dart';
 import '../services/database_service.dart';
 import 'kendaraan_form_screen.dart';
 import 'servis_form_screen.dart';
+import 'odometer_form_screen.dart';
 
 final _format = DateFormat('d MMM yyyy', 'id_ID');
 
@@ -23,12 +24,12 @@ class HomeScreen extends StatelessWidget {
       body: p.memuat
           ? const Center(child: CircularProgressIndicator())
           : p.daftar.isEmpty
-              ? const Center(child: Text('Belum ada kendaraan.'))
-              : ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
-                  itemCount: p.daftar.length,
-                  itemBuilder: (_, i) => _Kartu(p.daftar[i]),
-                ),
+          ? const Center(child: Text('Belum ada kendaraan.'))
+          : ListView.builder(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
+              itemCount: p.daftar.length,
+              itemBuilder: (_, i) => _Kartu(p.daftar[i]),
+            ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Navigator.push(
           context,
@@ -52,13 +53,13 @@ class _Kartu extends StatelessWidget {
     final warna = sisa <= 0
         ? Colors.red
         : sisa <= 7
-            ? Colors.orange
-            : Colors.green;
+        ? Colors.orange
+        : Colors.green;
     final status = sisa < 0
         ? 'Terlambat ${-sisa} hari'
         : sisa == 0
-            ? 'Ganti oli hari ini'
-            : '$sisa hari lagi';
+        ? 'Ganti oli hari ini'
+        : '$sisa hari lagi';
 
     return Card(
       child: Padding(
@@ -75,8 +76,9 @@ class _Kartu extends StatelessWidget {
               ),
               title: Text('${k.nama} (${k.plat})'),
               subtitle: Text(
-                '$status · ${_format.format(j.jatuhTempo)}\n'
-                'Perkiraan sisa jarak: ${j.sisaKm} km',
+                'Odometer aktual: ${k.odometerAktual} km\n'
+                'Sisa KM ganti oli: ${j.sisaKm} km\n'
+                '$status · ${_format.format(j.jatuhTempo)}\n',
               ),
               isThreeLine: true,
               trailing: PopupMenuButton<String>(
@@ -88,15 +90,27 @@ class _Kartu extends StatelessWidget {
                 ],
               ),
             ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton.tonal(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => ServisFormScreen(j)),
+            Wrap(
+              spacing: 8,
+              alignment: WrapAlignment.end,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => OdometerFormScreen(k)),
+                  ),
+                  icon: const Icon(Icons.speed),
+                  label: const Text('Update Odometer'),
                 ),
-                child: const Text('Sudah ganti oli'),
-              ),
+
+                FilledButton.tonal(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => ServisFormScreen(j)),
+                  ),
+                  child: const Text('Sudah ganti oli'),
+                ),
+              ],
             ),
           ],
         ),
@@ -141,10 +155,7 @@ class _Kartu extends StatelessWidget {
             for (final s in riwayat)
               ListTile(
                 title: Text('${_format.format(s.tanggal)} · ${s.km} km'),
-                subtitle: Text(
-                  '${s.oli.isEmpty ? "Oli tidak dicatat" : s.oli}'
-                  ' · Rp${s.biaya}',
-                ),
+                subtitle: Text(' · Rp${s.biaya}'),
               ),
           ],
         ),

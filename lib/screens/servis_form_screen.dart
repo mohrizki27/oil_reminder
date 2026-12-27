@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/jadwal.dart';
@@ -17,7 +17,6 @@ class ServisFormScreen extends StatefulWidget {
 class _ServisFormScreenState extends State<ServisFormScreen> {
   final _form = GlobalKey<FormState>();
   final _km = TextEditingController();
-  final _oli = TextEditingController();
   final _biaya = TextEditingController(text: '0');
   DateTime _tanggal = DateTime.now();
   bool _menyimpan = false;
@@ -25,7 +24,6 @@ class _ServisFormScreenState extends State<ServisFormScreen> {
   @override
   void dispose() {
     _km.dispose();
-    _oli.dispose();
     _biaya.dispose();
     super.dispose();
   }
@@ -39,7 +37,6 @@ class _ServisFormScreenState extends State<ServisFormScreen> {
             kendaraanId: widget.jadwal.kendaraan.id!,
             tanggal: _tanggal,
             km: int.parse(_km.text),
-            oli: _oli.text.trim(),
             biaya: int.parse(_biaya.text),
           ),
         );
@@ -65,17 +62,14 @@ class _ServisFormScreenState extends State<ServisFormScreen> {
                 onChanged: (t) => setState(() => _tanggal = t),
               ),
               kolomAngka(_km, 'Odometer (km)',
-                  min: widget.jadwal.terakhir.km),
-              TextFormField(
-                controller: _oli,
-                decoration:
-                    const InputDecoration(labelText: 'Jenis oli (opsional)'),
-              ),
+                  min: widget.jadwal.kendaraan.odometerAktual),
+
               kolomAngka(_biaya, 'Biaya (Rp)'),
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: _menyimpan ? null : _simpan,
-                child: const Text('Simpan'),
+                child: Text(
+                  _menyimpan ? 'Menyimpan...' : 'Simpan',),
               ),
             ],
           ),

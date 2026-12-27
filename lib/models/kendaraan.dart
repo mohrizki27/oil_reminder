@@ -7,7 +7,8 @@ class Kendaraan {
   final JenisKendaraan jenis;
   final int intervalKm;
   final int intervalHari;
-  final int kmPerHari; // harus > 0
+
+  final int odometerAktual;
 
   const Kendaraan({
     this.id,
@@ -16,26 +17,26 @@ class Kendaraan {
     required this.jenis,
     required this.intervalKm,
     required this.intervalHari,
-    required this.kmPerHari,
+    required this.odometerAktual,
   });
 
   Map<String, Object?> toMap() => {
-        'id': id,
-        'nama': nama,
-        'plat': plat,
-        'jenis': jenis.name,
-        'interval_km': intervalKm,
-        'interval_hari': intervalHari,
-        'km_per_hari': kmPerHari,
-      };
+    'id': id,
+    'nama': nama,
+    'plat': plat,
+    'jenis': jenis.name,
+    'interval_km': intervalKm,
+    'interval_hari': intervalHari,
+    'odometer_aktual': odometerAktual,
+  };
 
   factory Kendaraan.fromMap(Map<String, Object?> m) => Kendaraan(
-        id: m['id'] as int,
-        nama: m['nama'] as String,
-        plat: m['plat'] as String,
-        jenis: JenisKendaraan.values.byName(m['jenis'] as String),
-        intervalKm: m['interval_km'] as int,
-        intervalHari: m['interval_hari'] as int,
-        kmPerHari: m['km_per_hari'] as int,
-      );
+    id: m['id'] as int,
+    nama: m['nama'] as String,
+    plat: m['plat'] as String,
+    jenis: JenisKendaraan.values.byName(m['jenis'] as String),
+    intervalKm: m['interval_km'] as int,
+    intervalHari: m['interval_hari'] as int,
+    odometerAktual: m['odometer_aktual'] as int,
+  );
 }
